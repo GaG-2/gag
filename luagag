@@ -1,0 +1,140 @@
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- ScreenGui
+local gui = Instance.new("ScreenGui")
+gui.Name = "LEXIRHUBLoading"
+gui.ResetOnSpawn = false
+gui.Parent = playerGui
+
+-- Main Frame
+local main = Instance.new("Frame")
+main.Size = UDim2.new(0, 420, 0, 140)
+main.Position = UDim2.new(0.5, -210, 0.5, -70)
+main.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+main.BorderSizePixel = 0
+main.Parent = gui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 12)
+corner.Parent = main
+
+-- Title
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 45)
+title.BackgroundTransparency = 1
+title.Text = "LEXIR HUB"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 28
+title.Parent = main
+
+-- Loading Text
+local loadingText = Instance.new("TextLabel")
+loadingText.Size = UDim2.new(1, 0, 0, 25)
+loadingText.Position = UDim2.new(0, 0, 0.28, 0)
+loadingText.BackgroundTransparency = 1
+loadingText.Text = "Loading."
+loadingText.TextColor3 = Color3.fromRGB(220,220,220)
+loadingText.Font = Enum.Font.Gotham
+loadingText.TextSize = 18
+loadingText.Parent = main
+
+-- Bar Background
+local barBG = Instance.new("Frame")
+barBG.Size = UDim2.new(0.85, 0, 0, 22)
+barBG.Position = UDim2.new(0.075, 0, 0.58, 0)
+barBG.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+barBG.BorderSizePixel = 0
+barBG.Parent = main
+
+local bgCorner = Instance.new("UICorner")
+bgCorner.CornerRadius = UDim.new(1, 0)
+bgCorner.Parent = barBG
+
+-- Fill Bar
+local fill = Instance.new("Frame")
+fill.Size = UDim2.new(0, 0, 1, 0)
+fill.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
+fill.BorderSizePixel = 0
+fill.ClipsDescendants = true
+fill.Parent = barBG
+
+local fillCorner = Instance.new("UICorner")
+fillCorner.CornerRadius = UDim.new(1, 0)
+fillCorner.Parent = fill
+
+-- Shine Effect
+local shine = Instance.new("Frame")
+shine.Size = UDim2.new(0, 50, 1, 0)
+shine.Position = UDim2.new(0, -50, 0, 0)
+shine.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+shine.BackgroundTransparency = 0.6
+shine.BorderSizePixel = 0
+shine.Parent = fill
+
+local shineCorner = Instance.new("UICorner")
+shineCorner.CornerRadius = UDim.new(1, 0)
+shineCorner.Parent = shine
+
+-- Percentage
+local percent = Instance.new("TextLabel")
+percent.Size = UDim2.new(1, 0, 0, 25)
+percent.Position = UDim2.new(0, 0, 0.78, 0)
+percent.BackgroundTransparency = 1
+percent.Text = "0%"
+percent.TextColor3 = Color3.fromRGB(255,255,255)
+percent.Font = Enum.Font.GothamBold
+percent.TextSize = 18
+percent.Parent = main
+
+-- Main Loading Tween
+TweenService:Create(
+	fill,
+	TweenInfo.new(120, Enum.EasingStyle.Linear),
+	{Size = UDim2.new(1,0,1,0)}
+):Play()
+
+-- Shine Animation
+task.spawn(function()
+	while gui.Parent do
+		local tween = TweenService:Create(
+			shine,
+			TweenInfo.new(1.2, Enum.EasingStyle.Linear),
+			{Position = UDim2.new(1,0,0,0)}
+		)
+		tween:Play()
+		tween.Completed:Wait()
+		shine.Position = UDim2.new(0,-50,0,0)
+	end
+end)
+
+-- Loading Text Animation
+task.spawn(function()
+	local states = {"Loading.","Loading..","Loading..."}
+	local index = 1
+
+	while gui.Parent do
+		loadingText.Text = states[index]
+		index += 1
+		if index > #states then
+			index = 1
+		end
+		task.wait(0.5)
+	end
+end)
+
+-- Percentage Update
+for i = 0, 120 do
+	percent.Text = math.floor((i/120)*100) .. "%"
+	task.wait(1)
+end
+
+title.Text = "LEXIR HUB LOADED!"
+loadingText.Text = "Welcome!"
+
+task.wait(2)
+gui:Destroy()
